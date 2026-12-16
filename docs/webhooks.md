@@ -209,6 +209,45 @@ The webhook payload maps straight across: `name`, `email`, `shop_owner` →
 
 ---
 
+## POST /api/enroll/agency
+
+Called by getbee.app, not by the Shopify apps, when someone verifies they run an
+agency listed at getbee.app/agencies. Signed with the same ingest key; getbee.app
+holds it as `AFFILIATES_SECRET`.
+
+```json
+{
+  "email": "jo@acme.agency",
+  "name": "Acme",
+  "website": "https://acme.agency",
+  "listingUrl": "https://www.getbee.app/agencies/acme"
+}
+```
+
+| Account state | What happens |
+| --- | --- |
+| No account | Creates an affiliate, already approved |
+| Pending | Approves it |
+| Approved | No status change; fills `company`, `website`, `promotionMethod` if empty |
+| Rejected or suspended | Nothing changes, `links` is empty |
+| Staff or admin address | `409`, nothing created |
+
+Every approval writes `affiliate.approved` to `audit_log` with no actor and posts
+to the `affiliates` Slack topic. No approval email is sent here; getbee.app sends
+the owner their links.
+
+```json
+{
+  "refCode": "K7PQ2M9X",
+  "status": "approved",
+  "approvedNow": true,
+  "links": [{ "app": "bee-rankflo", "name": "RankFlo", "url": "https://affiliates.getbee.app/r/K7PQ2M9X/bee-rankflo" }],
+  "portalUrl": "https://affiliates.getbee.app/login"
+}
+```
+
+---
+
 ## Apps with no paid customers
 
 App discovery reads the Partner API's billing transactions, because there is no

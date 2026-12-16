@@ -141,7 +141,7 @@ export async function findOrCreateUser(db: DrizzleClient, email: string, name?: 
 	return created;
 }
 
-async function uniqueRefCode(db: DrizzleClient) {
+export async function uniqueRefCode(db: DrizzleClient) {
 	for (let i = 0; i < 5; i++) {
 		const code = newRefCode();
 		const [clash] = await db

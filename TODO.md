@@ -428,3 +428,8 @@ History of the removed feature:
 - [ ] Payout provider integration (PayPal / Wise) instead of manual "mark paid"
 - [ ] Fraud checks: self-referral, duplicate shop domains, click stuffing
 - [ ] More developer tooling beyond the affiliate program
+
+## Agency listing enrolment (Dec 16, 2026)
+
+- [x] `POST /api/enroll/agency` (signed like the ingest webhooks): getbee.app calls it when someone verifies they run an agency listing. Creates or approves the affiliate, leaves rejected and suspended alone, refuses staff addresses, returns the referral links
+- [ ] Set the same ingest key as `AFFILIATES_SECRET` on the getbee.app worker
