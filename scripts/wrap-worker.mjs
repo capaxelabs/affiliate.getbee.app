@@ -47,7 +47,16 @@ async function runCron(env, ctx, task) {
 }
 
 export default {
-	fetch: worker.fetch,
+	// The adapter's _headers caches /_app/immutable/* for a year even on a 404, so a
+	// browser that asks for a new file mid-deploy would keep the 404. adapter-cloudflare 8
+	// fixes this but needs SvelteKit 3.
+	async fetch(req, env, ctx) {
+		const res = await worker.fetch(req, env, ctx);
+		if (res.status < 400 || !new URL(req.url).pathname.startsWith('/_app/immutable/')) return res;
+		const out = new Response(res.body, res);
+		out.headers.set('cache-control', 'no-store');
+		return out;
+	},
 
 	async scheduled(event, env, ctx) {
 		// One daily run: the full Partner API sync. Merchant lifecycle email

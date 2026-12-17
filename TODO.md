@@ -1,5 +1,8 @@
 # TODO
 
+## Deploy cache fix (2026-12-17)
+- [x] A missing file under `/_app/immutable/` was cached for a year as a 404. A browser that asked for a new file during a deploy kept that 404 and the page never loaded its scripts. The worker that `scripts/wrap-worker.mjs` writes now sends `no-store` on those 404s; real files keep the one-year cache. Remove that part after moving to SvelteKit 3 and adapter-cloudflare 8, which fix this upstream
+
 Affiliate program + developer tooling for Bee Shopify apps.
 Stack: SvelteKit 5 (runes) · shadcn-svelte · Tailwind v4 · Cloudflare Workers · D1 + Drizzle · KV.
 
