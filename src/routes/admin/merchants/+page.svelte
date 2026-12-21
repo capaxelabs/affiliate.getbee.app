@@ -38,6 +38,12 @@
 		unknown: 'Plan unknown'
 	};
 	const live = $derived(data.totals.liveByStoreType);
+	const recentFeedback = $derived(
+		data.installs
+			.filter((i) => i.uninstallFeedback)
+			.sort((a, b) => new Date(b.uninstalledAt ?? 0).getTime() - new Date(a.uninstalledAt ?? 0).getTime())
+			.slice(0, 10)
+	);
 
 	const appLabel = $derived(
 		appId === 'all' ? 'All apps' : (data.apps.find((a) => a.id === appId)?.name ?? 'All apps')
@@ -170,7 +176,7 @@
 							<Table.Head>App</Table.Head>
 							<Table.Head>Contact</Table.Head>
 							<Table.Head>Status</Table.Head>
-							<Table.Head>Installed</Table.Head>
+							<Table.Head>{data.status === 'uninstalled' ? 'Left' : 'Installed'}</Table.Head>
 							<Table.Head class="text-right">Revenue</Table.Head>
 						</Table.Row>
 					</Table.Header>
@@ -218,11 +224,16 @@
 									{/if}
 								</Table.Cell>
 								<Table.Cell class="text-muted-foreground">
-									{shortDate(row.installedAt)}
-									{#if row.status === 'uninstalled' && row.uninstalledAt}
-										<span class="block text-xs">left {shortDate(row.uninstalledAt)}</span>
-									{:else if row.installCount > 1}
-										<span class="block text-xs">reinstalled ×{row.installCount}</span>
+									{#if data.status === 'uninstalled'}
+										{shortDate(row.uninstalledAt)}
+										<span class="block text-xs">installed {shortDate(row.installedAt)}</span>
+									{:else}
+										{shortDate(row.installedAt)}
+										{#if row.status === 'uninstalled' && row.uninstalledAt}
+											<span class="block text-xs">left {shortDate(row.uninstalledAt)}</span>
+										{:else if row.installCount > 1}
+											<span class="block text-xs">reinstalled ×{row.installCount}</span>
+										{/if}
 									{/if}
 								</Table.Cell>
 								<Table.Cell class="text-right tabular-nums">{money(row.revenueCents)}</Table.Cell>
@@ -234,7 +245,7 @@
 		{/if}
 	</Card.Root>
 
-	{#if data.installs.some((i) => i.uninstallFeedback)}
+	{#if recentFeedback.length}
 		<Card.Root class="gap-0 p-0">
 			<Card.Header class="border-b px-5 py-4">
 				<Card.Title class="text-base">Recent uninstall feedback</Card.Title>
@@ -242,7 +253,7 @@
 			</Card.Header>
 			<Card.Content class="p-0">
 				<ul class="divide-y">
-					{#each data.installs.filter((i) => i.uninstallFeedback).slice(0, 10) as row (row.installId)}
+					{#each recentFeedback as row (row.installId)}
 						<li class="px-5 py-3">
 							<p class="text-sm">{row.uninstallFeedback}</p>
 							<p class="mt-1 text-xs text-muted-foreground">

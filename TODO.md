@@ -435,4 +435,10 @@ History of the removed feature:
 ## Agency listing enrolment (Dec 16, 2026)
 
 - [x] `POST /api/enroll/agency` (signed like the ingest webhooks): getbee.app calls it when someone verifies they run an agency listing. Creates or approves the affiliate, leaves rejected and suspended alone, refuses staff addresses, returns the referral links
-- [ ] Set the same ingest key as `AFFILIATES_SECRET` on the getbee.app worker
+- [x] Set the same ingest key as `AFFILIATES_SECRET` on the getbee.app worker (Dec 17, 2026)
+
+## Merchants: recent uninstalls (Dec 21, 2026)
+
+- [x] Admin → Merchants with status "Uninstalled" sorts by the date the shop left, newest first. It sorted by install date, so a shop that installed in October and left yesterday sat deep in the list. The date column shows "Left" with the install date under it
+- [x] "Recent uninstall feedback" sorts by uninstall date before taking the top 10
+- [ ] "Store closed" rows have no `uninstalled_at`, so that view still sorts by install date. Sort it by the `deactivated` event time if it matters

@@ -69,7 +69,9 @@ export const load: PageServerLoad = async (event) => {
 			.innerJoin(merchants, eq(merchants.id, installs.merchantId))
 			.innerJoin(apps, eq(apps.id, installs.appId))
 			.where(filters.length ? and(...filters) : undefined)
-			.orderBy(desc(installs.installedAt))
+			.orderBy(
+				status === 'uninstalled' ? desc(installs.uninstalledAt) : desc(installs.installedAt)
+			)
 			.limit(200),
 		db
 			.select({ id: apps.id, name: apps.name })
